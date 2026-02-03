@@ -52,7 +52,10 @@ Express.js · MongoDB with Mongoose · Nodemailer · JWT (Cookie-based)
    ```
    FRONTEND_URL="http://localhost:3000"
    DOMAIN="localhost"
-   JWT_KEY="yourSecretForTokenGeneration"
+   # Auth (cookie-based JWT). Prefer JWT_SECRET; JWT_KEY is supported for legacy.
+   JWT_SECRET="yourSecretForTokenGeneration"
+   # JWT_KEY="yourLegacySecret"
+   # Optional: COOKIE_NAME="token"
    PORT=8080
    MONGO_URI="mongodb+srv://username:password@cluster.gqqwp.gcp.mongodb.net/database?retryWrites=true&w=majority"
    MAIL_HOST="smtp.sendgrid.net"

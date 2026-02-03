@@ -52,17 +52,29 @@ const signup = async (req, res, next) => {
     });
 
     // Automatically log in user after registration
-    const token = jwt.sign(
-      { userId: savedUser._id.toString() },
-      process.env.JWT_KEY
-    );
+    const secret = process.env.JWT_SECRET || process.env.JWT_KEY;
+    if (!secret) {
+      const err = new Error(
+        "Missing JWT secret. Set JWT_SECRET (preferred) or JWT_KEY in backend environment."
+      );
+      err.statusCode = 500;
+      throw err;
+    }
+
+    const token = jwt.sign({ userId: savedUser._id.toString() }, secret, {
+      expiresIn: "7d",
+    });
 
     // Set cookie in the browser to store authentication state
-    const maxAge = 1000 * 60 * 60 * 24 * 3; // 3 days
+    const maxAge = 1000 * 60 * 60 * 24 * 7; // 7 days
+    const isProduction = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
+      secure: isProduction,
+      sameSite: "strict",
       maxAge: maxAge,
       domain: process.env.DOMAIN,
+      path: "/",
     });
 
     res.status(201).json({
@@ -101,17 +113,29 @@ const login = async (req, res, next) => {
       throw err;
     }
 
-    const token = jwt.sign(
-      { userId: user._id.toString() },
-      process.env.JWT_KEY
-    );
+    const secret = process.env.JWT_SECRET || process.env.JWT_KEY;
+    if (!secret) {
+      const err = new Error(
+        "Missing JWT secret. Set JWT_SECRET (preferred) or JWT_KEY in backend environment."
+      );
+      err.statusCode = 500;
+      throw err;
+    }
+
+    const token = jwt.sign({ userId: user._id.toString() }, secret, {
+      expiresIn: "7d",
+    });
 
     // Set cookie in the browser to store authentication state
-    const maxAge = 1000 * 60 * 60; // 1 hour
+    const maxAge = 1000 * 60 * 60 * 24 * 7; // 7 days
+    const isProduction = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
+      secure: isProduction,
+      sameSite: "strict",
       maxAge: maxAge,
       domain: process.env.DOMAIN,
+      path: "/",
     });
 
     res.status(201).json({
@@ -270,16 +294,28 @@ const resetPassword = async (req, res, next) => {
     const savedUser = await user.save();
 
     // Automatically sign in user after password reset
-    const token = jwt.sign(
-      { userId: savedUser._id.toString() },
-      process.env.JWT_KEY
-    );
+    const secret = process.env.JWT_SECRET || process.env.JWT_KEY;
+    if (!secret) {
+      const err = new Error(
+        "Missing JWT secret. Set JWT_SECRET (preferred) or JWT_KEY in backend environment."
+      );
+      err.statusCode = 500;
+      throw err;
+    }
 
-    const maxAge = 1000 * 60 * 60; // 1 hour
+    const token = jwt.sign({ userId: savedUser._id.toString() }, secret, {
+      expiresIn: "7d",
+    });
+
+    const maxAge = 1000 * 60 * 60 * 24 * 7; // 7 days
+    const isProduction = process.env.NODE_ENV === "production";
     res.cookie("token", token, {
       httpOnly: true,
+      secure: isProduction,
+      sameSite: "strict",
       maxAge: maxAge,
       domain: process.env.DOMAIN,
+      path: "/",
     });
 
     res.status(201).json({

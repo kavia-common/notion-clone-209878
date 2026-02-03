@@ -10,6 +10,7 @@ dotenv.config();
 
 const pagesRoutes = require("./routes/pages");
 const usersRoutes = require("./routes/users");
+const authRoutes = require("./routes/auth");
 
 // Configuration where images should be stored and named
 const fileStorage = multer.diskStorage({
@@ -81,6 +82,7 @@ app.use(
 app.use("/images", express.static(path.join(__dirname, "images")));
 app.use("/pages", pagesRoutes);
 app.use("/users", usersRoutes);
+app.use("/api/auth", authRoutes);
 
 // Error Handling
 app.use((err, req, res, next) => {

@@ -2,6 +2,12 @@
 
 ### Endpoints
 
+#### /api/auth
+
+- POST */api/auth/login*
+- GET */api/auth/me*
+- POST */api/auth/logout*
+
 #### /users
 
 - POST */users/signup* 

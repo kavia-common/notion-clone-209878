@@ -5,10 +5,17 @@ const jwt = require("jsonwebtoken");
 // we load the page from the database.
 
 module.exports = (req, res, next) => {
-  const { token } = req.cookies;
-  if (token) {
-    const { userId } = jwt.verify(token, process.env.JWT_KEY);
-    req.userId = userId;
+  try {
+    const { token } = req.cookies || {};
+    if (token) {
+      const secret = process.env.JWT_SECRET || process.env.JWT_KEY;
+      if (!secret) return next();
+      const { userId } = jwt.verify(token, secret);
+      req.userId = userId;
+    }
+    return next();
+  } catch (err) {
+    // Keep middleware permissive for public pages: ignore invalid/expired tokens.
+    return next();
   }
-  next();
 };
